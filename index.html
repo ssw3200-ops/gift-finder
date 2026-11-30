@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>3초 답례품·선물 진단기 | 아이랑 오늘 뭐하지?</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23e2543a'/%3E%3Crect x='13' y='27' width='38' height='24' rx='3' fill='%23fff'/%3E%3Crect x='10' y='19' width='44' height='9' rx='3' fill='%23fff'/%3E%3Crect x='28' y='19' width='8' height='32' fill='%23e2543a'/%3E%3Cpath d='M32 18c-8 0-12-3-12-7 0-3 4-4 7-1 2 2 4 5 5 8zm0 0c8 0 12-3 12-7 0-3-4-4-7-1-2 2-4 5-5 8z' fill='%23fff'/%3E%3C/svg%3E">
 <meta name="description" content="어린이집 생일 답례품부터 크리스마스 선물까지, 상황·나이·예산만 고르면 3개를 골라주고 인원수까지 계산해 주는 육아 선물 진단기.">
 <meta property="og:title" content="3초 답례품·선물 진단기">
 <meta property="og:description" content="상황·나이·예산만 누르면 3개 추천 + 20명 총액 계산까지.">
@@ -343,7 +344,7 @@ footer{margin-top:22px;text-align:center;font-size:12px;color:#a3968b}
       "ages": ["0-2", "3-4", "5-7"],
       "sit": ["답례품"],
       "why": "KC 인증 표기가 있는 곰돌이 토트백 5개 세트. 간식이나 소품을 담아 나눠 주기 좋아요.",
-      "caution": "5세트 단위예요. 20명이면 4세트를 주문해요."
+      "caution": "5세트 단위예요. 인원이 많으면 묶음을 더 주문해야 해요(아래 계산 참고)."
     },
     {
       "id": "9309586943",
@@ -934,10 +935,9 @@ footer{margin-top:22px;text-align:center;font-size:12px;color:#a3968b}
 
     var calc;
     if (st.sit === '답례품') {
-      var unitNameForSet = p.pack + p.unitName;
       calc = '' +
         '<div class="calc-row"><span>필요 수량 (인원 ' + st.n + (st.extra ? ' + 여유 ' + st.extra : '') + ')</span><b>' + plan.need + p.unitName + '</b></div>' +
-        '<div class="calc-row"><span>주문 단위</span><b>' + unitNameForSet + ' × ' + plan.sets + '세트</b></div>' +
+        '<div class="calc-row"><span>주문 단위</span><b>' + p.pack + p.unitName + ' × ' + plan.sets + '묶음 = ' + plan.pieces + p.unitName + '</b></div>' +
         (plan.pieces > plan.need ? '<div class="calc-row"><span>남는 수량</span><b>' + (plan.pieces - plan.need) + p.unitName + '</b></div>' : '') +
         '<div class="calc-row total"><span>예상 결제</span><b>' + won(plan.total) + '</b></div>';
     } else {
@@ -1006,6 +1006,7 @@ footer{margin-top:22px;text-align:center;font-size:12px;color:#a3968b}
 
     $('moreBtn').hidden = res.poolSize <= 3;
     stepResult.hidden = false;
+    syncUrl();
   }
 
   function syncUrl() {
@@ -1013,7 +1014,7 @@ footer{margin-top:22px;text-align:center;font-size:12px;color:#a3968b}
     if (state.sit) q.push('sit=' + encodeURIComponent(state.sit));
     if (state.age) q.push('age=' + encodeURIComponent(state.age));
     if (state.band) q.push('band=' + encodeURIComponent(state.band));
-    q.push('n=' + state.n, 'x=' + state.extra);
+    q.push('n=' + state.n, 'x=' + state.extra, 'o=' + (state.offset || 0));
     var query = q.join('&');
     try {
       if (location.protocol === 'file:') throw new Error('local');
@@ -1060,6 +1061,7 @@ footer{margin-top:22px;text-align:center;font-size:12px;color:#a3968b}
   $('moreBtn').addEventListener('click', function () {
     state.offset += 3;
     renderResult();
+    syncUrl();
     $('cards').scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
 
@@ -1096,11 +1098,14 @@ footer{margin-top:22px;text-align:center;font-size:12px;color:#a3968b}
     state.sit = ps; state.age = pa; state.band = pb;
     var pn = parseInt(params.get('n'), 10);
     var px = parseInt(params.get('x'), 10);
+    var po = parseInt(params.get('o'), 10);
     if (!isNaN(pn) && pn >= 1 && pn <= 99) state.n = pn;
     if (!isNaN(px) && px >= 0) state.extra = px;
+    if (!isNaN(po) && po >= 0) state.offset = po;
     renderSits(); renderAges(); renderBands(); renderPeople();
     stepAge.hidden = false; stepBudget.hidden = false;
     renderResult();
+    syncUrl();
     stepResult.scrollIntoView({ block: 'start' });
   }
 })();
