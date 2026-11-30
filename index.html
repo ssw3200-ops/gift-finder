@@ -1,0 +1,1109 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3초 답례품·선물 진단기 | 아이랑 오늘 뭐하지?</title>
+<meta name="description" content="어린이집 생일 답례품부터 크리스마스 선물까지, 상황·나이·예산만 고르면 3개를 골라주고 인원수까지 계산해 주는 육아 선물 진단기.">
+<meta property="og:title" content="3초 답례품·선물 진단기">
+<meta property="og:description" content="상황·나이·예산만 누르면 3개 추천 + 20명 총액 계산까지.">
+<style>
+:root{
+  --bg:#fff8f1; --card:#ffffff; --ink:#26211d; --muted:#7d7167;
+  --line:#efe4d8; --coral:#f4704d; --coral-dark:#d9552f; --sun:#ffc85a;
+  --mint:#2f9e75; --shadow:0 8px 24px rgba(120,80,50,.10);
+  --radius:18px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:
+    radial-gradient(1100px 420px at 50% -160px, #ffe9d2 0%, rgba(255,233,210,0) 70%),
+    var(--bg);
+  color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic","맑은 고딕",system-ui,sans-serif;
+  line-height:1.55;
+  -webkit-text-size-adjust:100%;
+}
+.app{max-width:760px;margin:0 auto;padding:20px 16px 64px}
+.hero{text-align:center;padding:12px 0 4px}
+.hero .kicker{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--coral-dark);background:#ffe6da;border-radius:999px;padding:5px 12px}
+.hero h1{font-size:26px;line-height:1.3;margin:14px 0 8px;letter-spacing:-.02em}
+.hero p{margin:0 auto;max-width:520px;color:var(--muted);font-size:14.5px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;margin-top:16px}
+.step[hidden]{display:none}
+.step h2{font-size:16px;margin:0 0 4px;display:flex;align-items:center;gap:8px}
+.step h2 .num{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--coral);color:#fff;font-size:13px;font-weight:800;flex:0 0 auto}
+.step .hint{margin:0 0 14px;color:var(--muted);font-size:13px}
+.opts{display:grid;gap:10px}
+.opts.two{grid-template-columns:repeat(2,1fr)}
+.opts.three{grid-template-columns:1fr}
+@media(min-width:560px){ .opts.three{grid-template-columns:repeat(3,1fr)} }
+.opts.four{grid-template-columns:repeat(2,1fr)}
+@media(min-width:560px){ .opts.four{grid-template-columns:repeat(4,1fr)} }
+.opt{
+  appearance:none;border:1.5px solid var(--line);background:#fffdfa;border-radius:14px;
+  padding:14px 12px;text-align:left;font:inherit;color:inherit;cursor:pointer;
+  transition:transform .08s ease, border-color .15s, background .15s, box-shadow .15s;
+  min-height:76px;display:flex;flex-direction:column;gap:4px;
+}
+.opt:hover{border-color:#f6b79f;background:#fff6ef}
+.opt:active{transform:scale(.985)}
+.opt:focus-visible{outline:3px solid #ffb59c;outline-offset:2px}
+.opt[aria-pressed="true"]{border-color:var(--coral);background:#fff0e8;box-shadow:0 0 0 3px rgba(244,112,77,.14)}
+.opt .emoji{font-size:20px;line-height:1}
+.opt .label{font-weight:800;font-size:15px}
+.opt .desc{font-size:12.5px;color:var(--muted);line-height:1.4}
+.people{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)}
+.people .field{display:flex;align-items:center;gap:8px}
+.people label{font-size:14px;font-weight:700}
+.stepper{display:inline-flex;align-items:center;border:1.5px solid var(--line);border-radius:999px;overflow:hidden;background:#fffdfa}
+.stepper button{appearance:none;border:0;background:transparent;font-size:18px;font-weight:800;color:var(--coral-dark);width:34px;height:36px;cursor:pointer}
+.stepper button:focus-visible{outline:2px solid #ffb59c;outline-offset:-2px}
+.stepper input{width:52px;border:0;text-align:center;font:inherit;font-weight:800;background:transparent;padding:0;-moz-appearance:textfield}
+.stepper input::-webkit-outer-spin-button,.stepper input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.presets{display:flex;gap:6px;flex-wrap:wrap}
+.chip{appearance:none;border:1.5px solid var(--line);background:#fffdfa;border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer;color:var(--muted)}
+.chip:hover{border-color:#f6b79f;color:var(--coral-dark)}
+.chip:focus-visible{outline:2px solid #ffb59c;outline-offset:2px}
+.switch{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;color:var(--muted);cursor:pointer;user-select:none}
+.switch input{width:18px;height:18px;accent-color:var(--coral)}
+.small{font-size:12.5px;color:var(--muted);margin:10px 0 0}
+
+/* result */
+.result-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.result-top h2{font-size:19px;margin:0}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 4px}
+.chips button{appearance:none;border:1px solid #f3c9b8;background:#fff3ec;color:var(--coral-dark);border-radius:999px;padding:6px 11px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+.chips button:focus-visible{outline:2px solid #ffb59c;outline-offset:2px}
+.notice{border-radius:12px;padding:11px 13px;font-size:13px;line-height:1.5;margin:12px 0}
+.notice.warn{background:#fff6dc;border:1px solid #ffe1a3;color:#7c5a10}
+.notice.info{background:#eef7f2;border:1px solid #cfe9dd;color:#1f6a4f}
+.cards{display:grid;gap:14px;margin-top:14px}
+@media(min-width:700px){ .cards{grid-template-columns:1fr} }
+.card{border:1px solid var(--line);border-radius:var(--radius);padding:16px;background:var(--card);box-shadow:var(--shadow)}
+.card-top{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.rank{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--sun);color:#5a3d00;font-size:12px;font-weight:900}
+.cat{font-size:12.5px;font-weight:800;color:var(--muted)}
+.fit{margin-left:auto;font-size:11.5px;font-weight:800;border-radius:999px;padding:3px 9px}
+.fit.ok{background:#e8f6ee;color:#1c7a55}
+.fit.over{background:#fdece6;color:#c04a26}
+.card h3{margin:2px 0 8px;font-size:16.5px;line-height:1.4;letter-spacing:-.01em}
+.price{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.price b{font-size:21px;color:var(--coral-dark);letter-spacing:-.02em}
+.price span{font-size:12.5px;color:var(--muted)}
+.why{margin:0 0 6px;font-size:14px}
+.caution{margin:0 0 12px;font-size:12.5px;color:var(--muted)}
+.caution b{color:#a8653f;font-weight:800}
+.calc{background:#fdf7f1;border:1px dashed #f0dccd;border-radius:12px;padding:11px 13px;font-size:13.5px}
+.calc-row{display:flex;justify-content:space-between;gap:10px;padding:2px 0}
+.calc-row span{color:var(--muted)}
+.calc-row.total{border-top:1px dashed #ecd6c5;margin-top:6px;padding-top:7px;font-size:15px}
+.calc-row.total b{color:var(--coral-dark);font-size:17px}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;border-radius:12px;border:1.5px solid var(--line);background:#fff;color:var(--ink);font:inherit;font-weight:800;font-size:14px;text-decoration:none;cursor:pointer;padding:0 10px}
+.btn:focus-visible{outline:3px solid #ffb59c;outline-offset:2px}
+.btn.primary{background:var(--coral);border-color:var(--coral);color:#fff}
+.btn.primary:hover{background:var(--coral-dark);border-color:var(--coral-dark)}
+.btn.ghost{background:#fffdfa}
+.meta{margin-top:9px;font-size:11.5px;color:#a3968b}
+.more-wrap{display:grid;gap:8px;margin-top:16px}
+.actions-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.disclosure{margin:16px 0 0;font-size:11.5px;line-height:1.6;color:#8b7f75;background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 13px}
+.notes{margin:18px 0 0;padding:16px;background:#fff;border:1px solid var(--line);border-radius:var(--radius)}
+.notes h3{margin:0 0 8px;font-size:14px}
+.notes ul{margin:0;padding-left:18px;font-size:13px;color:#5f554d}
+.notes li{margin:5px 0}
+footer{margin-top:22px;text-align:center;font-size:12px;color:#a3968b}
+.tiny{font-size:11.5px;color:#a3968b;text-align:center;margin-top:10px}
+</style>
+</head>
+<body>
+<main class="app">
+  <header class="hero">
+    <span class="kicker">육아 선물 3초 진단</span>
+    <h1>🎁 3초 답례품·선물 진단기</h1>
+    <p>상황·나이·예산만 고르면 딱 3개만 골라드려요.<br>인원수까지 넣으면 총액과 주문 세트 수를 바로 계산해요.</p>
+  </header>
+
+  <section class="step" id="step-sit">
+    <h2><span class="num">1</span>어떤 선물인가요?</h2>
+    <p class="hint">답례품인지, 크리스마스 선물인지에 따라 가격대가 달라요.</p>
+    <div class="opts three" id="sits"></div>
+  </section>
+
+  <section class="step" id="step-age" hidden>
+    <h2><span class="num">2</span>받는 아이 나이는?</h2>
+    <p class="hint">연령 표기(3세 이상 등)에 맞춰 고를게요.</p>
+    <div class="opts four" id="ages"></div>
+  </section>
+
+  <section class="step" id="step-budget" hidden>
+    <h2><span class="num">3</span>1명당 예산은?</h2>
+    <p class="hint">어린이집 답례품은 보통 2~5천원, 선물은 1~3만원대가 기준이에요.</p>
+    <div class="opts three" id="bands"></div>
+    <div class="people" id="peopleWrap">
+      <div class="field">
+        <label for="people" id="peopleLabel">몇 명에게 주나요?</label>
+        <div class="stepper">
+          <button type="button" id="minus" aria-label="한 명 줄이기">−</button>
+          <input id="people" type="number" min="1" max="99" value="20" inputmode="numeric">
+          <button type="button" id="plus" aria-label="한 명 늘리기">+</button>
+        </div>
+      </div>
+      <div class="presets" id="presets"></div>
+      <label class="switch" id="extraWrap"><input type="checkbox" id="extra" checked> 여유분 2개 더 챙기기</label>
+    </div>
+    <p class="small" id="peopleHint"></p>
+  </section>
+
+  <section class="step" id="step-result" hidden aria-live="polite">
+    <div class="result-top">
+      <h2>🎉 이 3개면 충분해요</h2>
+      <button type="button" class="chip" id="againBtn">처음부터 다시</button>
+    </div>
+    <div class="chips" id="chips"></div>
+    <p class="small" id="needSummary"></p>
+    <div id="notices"></div>
+    <div class="cards" id="cards"></div>
+    <div class="more-wrap">
+      <button type="button" class="btn ghost" id="moreBtn">다른 후보 3개 보기 ↻</button>
+      <button type="button" class="btn" id="shareBtn">이 결과 링크 복사</button>
+    </div>
+    <p class="disclosure">이 페이지는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+  </section>
+
+  <section class="notes">
+    <h3>주문 전에 꼭 확인하세요</h3>
+    <ul>
+      <li><b>원 방침</b> — 어린이집마다 답례품을 받지 않는 곳이 있어요. 담임 선생님께 먼저 물어보세요.</li>
+      <li><b>알레르기·유통기한</b> — 간식은 성분 표시와 유통기한을 확인하고, 사탕·젤리를 제한하는 원도 많아요.</li>
+      <li><b>KC 인증·연령 표기</b> — 3세 미만은 작은 부품이 있는 완구를 피하세요. 상품 페이지의 KC 표시와 최소연령을 확인하세요.</li>
+      <li><b>가격</b> — 표시 가격은 2026-12-01에 쿠팡 상품 페이지에서 확인한 값이에요. 쿠폰·판매자에 따라 달라지니 결제 전에 다시 확인하세요.</li>
+      <li><b>배송일</b> — 생일 2~3일 전 도착을 목표로, 주문할 때 도착 예정일을 확인하세요.</li>
+    </ul>
+  </section>
+
+  <footer>
+    아이랑 오늘 뭐하지? · 3초 답례품·선물 진단기 (MVP 프로토타입)
+  </footer>
+  <p class="tiny">결제·구매는 이 페이지에서 하지 않아요. 링크를 누르면 쿠팡 상품 페이지로 이동해요.</p>
+</main>
+
+<script type="application/json" id="gf-data">
+{
+  "verified": "2026-12-01",
+  "products": [
+    {
+      "id": "9574047492",
+      "name": "베베몽 아동용 꼬마데일리 패션 양말 10켤레 세트",
+      "short": "아동 양말 10켤레 세트",
+      "cat": "양말",
+      "emoji": "🧦",
+      "price": 6210,
+      "pack": 10,
+      "unitName": "켤레",
+      "reviews": 636,
+      "ages": ["0-2", "3-4"],
+      "sit": ["답례품", "크리스마스", "조카"],
+      "why": "한 켤레 621원꼴이라 반 인원이 많아도 부담이 가장 적어요. 리뷰 636개로 무난한 기본템이에요.",
+      "caution": "사이즈(1~5호)와 미끄럼방지 여부는 옵션에서 확인하세요."
+    },
+    {
+      "id": "1658649505",
+      "name": "한국상사 캐릭터 면손수건 10장 세트",
+      "short": "캐릭터 손수건 10장",
+      "cat": "손수건",
+      "emoji": "🤍",
+      "price": 8500,
+      "pack": 10,
+      "unitName": "장",
+      "reviews": 59,
+      "ages": ["0-2", "3-4", "5-7"],
+      "sit": ["답례품", "크리스마스", "조카"],
+      "why": "한 장 850원꼴. 0~7세 어디에나 무난하고, 부모가 실제로 쓰는 물건이라 실패가 적어요.",
+      "caution": "캐릭터 디자인이 랜덤일 수 있어요. 개별 포장 여부를 확인하세요."
+    },
+    {
+      "id": "6636060507",
+      "name": "베베룬 에코프리미엄 소프트모달 거즈손수건 10장",
+      "short": "거즈 손수건 10장",
+      "cat": "손수건",
+      "emoji": "🍼",
+      "price": 21500,
+      "pack": 10,
+      "unitName": "장",
+      "reviews": 157,
+      "ages": ["0-2", "3-4"],
+      "sit": ["답례품", "크리스마스", "조카"],
+      "why": "거즈 소재라 아토피가 있는 아이도 쓰기 좋아요. 리뷰에 원단 만족도가 꾸준한 편이에요.",
+      "caution": "색상 옵션과 개별 포장 여부를 확인하세요."
+    },
+    {
+      "id": "8999714414",
+      "name": "어린이집 생일 축하 스티커 30 + 답례 스티커 30 2종세트",
+      "short": "답례 스티커 60장",
+      "cat": "포장",
+      "emoji": "✨",
+      "price": 6980,
+      "pack": 60,
+      "unitName": "장",
+      "reviews": 159,
+      "ages": ["0-2", "3-4", "5-7", "초등"],
+      "sit": ["답례품"],
+      "addon": true,
+      "why": "포장 봉투에 붙이는 답례 스티커예요. 간식·양말에 붙이면 '생일 답례' 느낌이 확 살아나요.",
+      "caution": "단독 선물이 아니라 다른 답례품에 붙이는 용도예요."
+    },
+    {
+      "id": "9555935739",
+      "name": "간식꾸러미 단체 행사 미니 소포장 과자 개별포장 (마음세트 25개)",
+      "short": "개별포장 간식 꾸러미 25개",
+      "cat": "간식",
+      "emoji": "🍪",
+      "price": 27600,
+      "pack": 25,
+      "unitName": "봉",
+      "reviews": 18,
+      "ages": ["3-4", "5-7", "초등"],
+      "sit": ["답례품"],
+      "why": "빈츠·미니약과 같은 과자 5종이 1봉씩 25봉. 알레르기만 확인하면 아이 반응은 확실해요.",
+      "caution": "우유·밀·땅콩 등 알레르기 성분과 유통기한을 꼭 확인하세요."
+    },
+    {
+      "id": "9505269628",
+      "name": "커브업 미니 소포장 어린이집 유치원 간식 구디백 (10개)",
+      "short": "미니 간식 구디백 10개",
+      "cat": "간식",
+      "emoji": "🍬",
+      "price": 17900,
+      "pack": 10,
+      "unitName": "봉",
+      "reviews": 151,
+      "ages": ["3-4", "5-7", "초등"],
+      "sit": ["답례품"],
+      "why": "1봉 1,790원꼴. 10개부터 주문할 수 있어 소규모 반에 맞아요.",
+      "caution": "10개 단위 상품이라 인원이 많으면 수량을 늘려야 해요. 알레르기 확인 필수."
+    },
+    {
+      "id": "9392106788",
+      "name": "공룡알 연필꽂이 구디백 어린이집 생일선물 답례품 포장세트 (9세트)",
+      "short": "공룡알 연필꽂이 구디백 9세트",
+      "cat": "문구",
+      "emoji": "🦖",
+      "price": 22200,
+      "pack": 9,
+      "unitName": "세트",
+      "reviews": 15,
+      "ages": ["3-4", "5-7"],
+      "sit": ["답례품"],
+      "why": "공룡알에서 연필이 나오는 구성이라 4~7세 남아 반응이 좋아요. 포장백까지 포함이에요.",
+      "caution": "9세트 단위라 인원이 많으면 세트 수를 늘려야 해요(카드 계산 참고)."
+    },
+    {
+      "id": "9010075068",
+      "name": "어린이 생일 선물 답례품 포장 세트 스마일 문구 구디백 학용품 세트 (10개)",
+      "short": "스마일 문구 구디백 10개",
+      "cat": "문구",
+      "emoji": "✏️",
+      "price": 21900,
+      "pack": 10,
+      "unitName": "세트",
+      "reviews": 70,
+      "ages": ["5-7", "초등"],
+      "sit": ["답례품"],
+      "why": "스마일 학용품 세트가 10개. 유치원 졸업·초등 입학 답례에 가장 무난한 축이에요.",
+      "caution": "구성품 색상은 랜덤일 수 있어요."
+    },
+    {
+      "id": "8675430438",
+      "name": "인형네임택 선물 세트 구디백 어린이집 유치원 단체선물 답례품 10P",
+      "short": "인형 네임택 10P",
+      "cat": "이름표",
+      "emoji": "🐻",
+      "price": 27900,
+      "pack": 10,
+      "unitName": "개",
+      "reviews": 29,
+      "ages": ["0-2", "3-4", "5-7"],
+      "sit": ["답례품"],
+      "why": "가방에 달아 두면 잃어버릴 일이 줄어요. 신학기·입학 답례에 특히 잘 맞아요.",
+      "caution": "이름 각인 여부와 제작 기간을 판매처에 확인하세요."
+    },
+    {
+      "id": "9430809539",
+      "name": "[KC인증] 곰돌이 구디백 답례품 포장 세트 (5세트)",
+      "short": "곰돌이 구디백 5세트",
+      "cat": "포장",
+      "emoji": "👜",
+      "price": 18950,
+      "pack": 5,
+      "unitName": "세트",
+      "reviews": 40,
+      "ages": ["0-2", "3-4", "5-7"],
+      "sit": ["답례품"],
+      "why": "KC 인증 표기가 있는 곰돌이 토트백 5개 세트. 간식이나 소품을 담아 나눠 주기 좋아요.",
+      "caution": "5세트 단위예요. 20명이면 4세트를 주문해요."
+    },
+    {
+      "id": "9309586943",
+      "name": "어린이집 생일 답례품 양말 10켤레 + 스티커 포장봉투 포함",
+      "short": "양말 10켤레 + 포장봉투",
+      "cat": "양말",
+      "emoji": "🧦",
+      "price": 23000,
+      "pack": 10,
+      "unitName": "켤레",
+      "reviews": 11,
+      "ages": ["0-2", "3-4", "5-7"],
+      "sit": ["답례품"],
+      "why": "포장 봉투와 스티커까지 같이 와서 따로 살 게 없어요. 두툼한 미끄럼방지 양말이에요.",
+      "caution": "리뷰가 적은 신상품이에요. 배송일과 옵션을 확인하세요."
+    },
+    {
+      "id": "9098709625",
+      "name": "데일리맘 어린이집 고리수건 두꺼운 이름자수 무염 5매입",
+      "short": "이름자수 고리수건 5매",
+      "cat": "손수건",
+      "emoji": "🧵",
+      "price": 20900,
+      "pack": 5,
+      "unitName": "장",
+      "reviews": 924,
+      "ages": ["0-2", "3-4", "5-7"],
+      "sit": ["답례품", "크리스마스"],
+      "why": "리뷰 924개. 이름 자수까지 되는 두툼한 고리수건이라 어린이집 준비물로 바로 쓰여요.",
+      "caution": "자수에 넣을 이름을 정확히 입력하세요. 5매 단위예요."
+    },
+    {
+      "id": "9582797687",
+      "name": "미포리댁 실리콘 접이식 폴딩 물컵 양치컵 (12개)",
+      "short": "접이식 실리콘 양치컵 12개",
+      "cat": "생활",
+      "emoji": "🥤",
+      "price": 38400,
+      "pack": 12,
+      "unitName": "개",
+      "reviews": 223,
+      "ages": ["0-2", "3-4", "5-7"],
+      "sit": ["답례품"],
+      "why": "1개 3,200원꼴. 어린이집 양치시간에 바로 쓰는 접이식 컵이라 학부모 만족도가 높아요.",
+      "caution": "12개 단위예요. 뚜껑·이름스티커 포함 여부를 옵션에서 확인하세요."
+    },
+    {
+      "id": "8686013635",
+      "name": "미포리댁 LCD 드로잉패드 어린이집 생일 선물 답례품 구디백 (10개)",
+      "short": "LCD 드로잉패드 10개",
+      "cat": "장난감",
+      "emoji": "🖍️",
+      "price": 27500,
+      "pack": 10,
+      "unitName": "개",
+      "reviews": 764,
+      "ages": ["3-4", "5-7"],
+      "sit": ["답례품"],
+      "why": "리뷰 764개. 그리고 지우는 패드가 1개 2,750원이라 3~7세 답례품 중 만족도가 가장 높아요.",
+      "caution": "버튼형 건전지 사용 상품이에요. 포장지·스티커 포함 여부를 확인하세요."
+    },
+    {
+      "id": "9167829947",
+      "name": "미포리댁 LCD 드로잉패드 필통 어린이집 답례품 구디백 (10개)",
+      "short": "LCD 드로잉패드 필통 10개",
+      "cat": "문구",
+      "emoji": "🎒",
+      "price": 35000,
+      "pack": 10,
+      "unitName": "개",
+      "reviews": 132,
+      "ages": ["5-7", "초등"],
+      "sit": ["답례품"],
+      "why": "필통형 드로잉패드 10개, 1개 3,500원. 초등 입학·졸업 답례에 실용적이에요.",
+      "caution": "10개 단위예요. 필통 색상이 랜덤일 수 있어요."
+    },
+    {
+      "id": "7812310721",
+      "name": "미포리댁 크리스마스 선물 구디백 목도리 머플러 (10개)",
+      "short": "목도리 + 크리스마스 봉투 10개",
+      "cat": "패션",
+      "emoji": "🧣",
+      "price": 28000,
+      "pack": 10,
+      "unitName": "개",
+      "reviews": 368,
+      "ages": ["3-4", "5-7"],
+      "sit": ["답례품"],
+      "why": "1개 2,800원꼴. 겨울 생일 답례품으로 목도리 + 크리스마스 봉투 세트가 딱 맞아요.",
+      "caution": "색상이 랜덤으로 오는지 확인하세요. 10개 단위예요."
+    },
+    {
+      "id": "7025888843",
+      "name": "지능업 만2세 워크북 (삼성출판사)",
+      "short": "만2세 워크북",
+      "cat": "책",
+      "emoji": "✏️",
+      "price": 2700,
+      "pack": 1,
+      "unitName": "권",
+      "reviews": 3287,
+      "ages": ["0-2", "3-4"],
+      "sit": ["크리스마스", "조카"],
+      "why": "리뷰 3,287개, 2,700원. 선긋기·색칠을 시작하는 2~3세에게 부담 없는 소소한 선물이에요.",
+      "caution": "만 2세 기준이라 4세에게는 조금 쉬울 수 있어요."
+    },
+    {
+      "id": "70344379",
+      "name": "뽀로로 스티커북 (235개)",
+      "short": "뽀로로 스티커북",
+      "cat": "스티커",
+      "emoji": "🐧",
+      "price": 2720,
+      "pack": 1,
+      "unitName": "권",
+      "reviews": 662,
+      "ages": ["3-4", "5-7"],
+      "sit": ["크리스마스", "조카"],
+      "why": "리뷰 662개, 2,720원. 스티커 235개라 병원·식당에서 아이 달래기용으로도 좋아요.",
+      "caution": "표기 최소연령 3세."
+    },
+    {
+      "id": "106484880",
+      "name": "동물 농장 사운드북: 우리 아기 오감발달 (어스본코리아)",
+      "short": "동물 농장 사운드북",
+      "cat": "책",
+      "emoji": "📖",
+      "price": 17440,
+      "pack": 1,
+      "unitName": "권",
+      "reviews": 6307,
+      "ages": ["0-2"],
+      "sit": ["크리스마스", "조카"],
+      "why": "리뷰 6,307개. 0세부터 누르고 듣는 사운드북은 첫 선물로 실패가 가장 적어요.",
+      "caution": "건전지 포함 여부와 KC 표시를 확인하세요."
+    },
+    {
+      "id": "7863488253",
+      "name": "하베브릭스 푸시푸시 아기 자동차 장난감 4종 세트",
+      "short": "푸시푸시 자동차 4종",
+      "cat": "장난감",
+      "emoji": "🚗",
+      "price": 23900,
+      "pack": 1,
+      "unitName": "세트",
+      "reviews": 162,
+      "ages": ["0-2"],
+      "sit": ["크리스마스", "조카"],
+      "why": "6개월부터 미는 놀이 4종 세트. 돌·첫 명절 선물로 많이 나가는 구성이에요.",
+      "caution": "색상 옵션(코코·제제 등)을 확인하세요."
+    },
+    {
+      "id": "2299307343",
+      "name": "조이키즈 리얼 주방놀이 디럭스세트 (27종)",
+      "short": "주방놀이 디럭스세트",
+      "cat": "역할놀이",
+      "emoji": "🍳",
+      "price": 18870,
+      "pack": 1,
+      "unitName": "세트",
+      "reviews": 1921,
+      "ages": ["3-4", "5-7"],
+      "sit": ["크리스마스", "조카"],
+      "why": "리뷰 1,921개 스테디셀러. 27종 구성이라 3~6세 역할놀이 선물로 가장 무난해요.",
+      "caution": "최소연령 37개월. 조립할 공간이 필요해요."
+    },
+    {
+      "id": "8369896606",
+      "name": "오즈토이 토끼 가방 보관함 작동 병원놀이 세트",
+      "short": "병원놀이 세트",
+      "cat": "역할놀이",
+      "emoji": "🩺",
+      "price": 9950,
+      "pack": 1,
+      "unitName": "세트",
+      "reviews": 2035,
+      "ages": ["3-4"],
+      "sit": ["크리스마스", "조카"],
+      "why": "리뷰 2,035개. 가방에 담아 다니는 병원놀이 14p로, 역할놀이를 시작하는 3~4세에 맞아요.",
+      "caution": "표기 최소연령 3세. 색상 옵션을 확인하세요."
+    },
+    {
+      "id": "1445921130",
+      "name": "마인드박스 자동차 풀백 12종 레고호환블록",
+      "short": "자동차 블록 12종",
+      "cat": "블록",
+      "emoji": "🧱",
+      "price": 15290,
+      "pack": 1,
+      "unitName": "세트",
+      "reviews": 4854,
+      "ages": ["5-7", "초등"],
+      "sit": ["크리스마스", "조카"],
+      "why": "리뷰 4,854개. 자동차 12종을 직접 만드는 구성이라 5~9세 남아 선물로 검증됐어요.",
+      "caution": "최소연령 6세. 작은 부품이 있어 3세 미만은 피하세요."
+    },
+    {
+      "id": "6257410",
+      "name": "비앤씨 드림 RC카",
+      "short": "드림 RC카",
+      "cat": "자동차",
+      "emoji": "🏎️",
+      "price": 12900,
+      "pack": 1,
+      "unitName": "개",
+      "reviews": 4875,
+      "ages": ["5-7"],
+      "sit": ["크리스마스", "조카"],
+      "why": "리뷰 4,875개. 1:18 크기라 조작이 쉬워 첫 RC카로 좋아요.",
+      "caution": "건전지 별도, 표기 최소연령 4세예요."
+    },
+    {
+      "id": "1406949401",
+      "name": "아이클레이 15색 칼라클레이 세트",
+      "short": "아이클레이 15색",
+      "cat": "클레이",
+      "emoji": "🎨",
+      "price": 24500,
+      "pack": 1,
+      "unitName": "세트",
+      "reviews": 8464,
+      "ages": ["3-4", "5-7"],
+      "sit": ["크리스마스", "조카"],
+      "why": "리뷰 8,464개. 촉감놀이 선물 중 가장 무난하고, 한 달간 1,000명 이상이 샀어요.",
+      "caution": "표기 최소연령 3세. 마르면 굳으니 밀봉 보관하세요."
+    },
+    {
+      "id": "7632373733",
+      "name": "뽀로로 스티커로 배우는 탈것 + 동물 세트 전 2권",
+      "short": "뽀로로 스티커북 2권",
+      "cat": "책",
+      "emoji": "📚",
+      "price": 9600,
+      "pack": 2,
+      "unitName": "권",
+      "reviews": 70,
+      "ages": ["3-4", "5-7"],
+      "sit": ["크리스마스", "조카"],
+      "why": "탈것·동물 2권 세트. 3세부터 혼자 붙였다 떼며 놀 수 있어요.",
+      "caution": "표기 최소연령 3세."
+    },
+    {
+      "id": "8803464126",
+      "name": "플레이 컬러 도우 클레이 세트 (도구 포함)",
+      "short": "컬러 도우 클레이 세트",
+      "cat": "클레이",
+      "emoji": "🫧",
+      "price": 6670,
+      "pack": 1,
+      "unitName": "세트",
+      "reviews": 82,
+      "ages": ["3-4", "5-7"],
+      "sit": ["크리스마스", "조카"],
+      "why": "도구까지 들어 있는 클레이가 6,670원. 크리스마스 소소한 선물로 좋아요.",
+      "caution": "표기 최소연령 3세. 3세 미만은 삼킴 주의."
+    },
+    {
+      "id": "8485690468",
+      "name": "대형 개틀링 자동 버블건 (비눗방울액 포함)",
+      "short": "자동 버블건",
+      "cat": "야외놀이",
+      "emoji": "🫧",
+      "price": 5300,
+      "pack": 1,
+      "unitName": "개",
+      "reviews": 3,
+      "ages": ["초등"],
+      "sit": ["크리스마스", "조카"],
+      "why": "자동 버블건은 야외에서 반응이 확실해요. 5,300원이라 부담도 적어요.",
+      "caution": "표기 최소연령 8세, 배터리 별도예요. 실내에서는 바닥이 미끄러워요."
+    },
+    {
+      "id": "6426826593",
+      "name": "하영이네 소꿉놀이 다이어리 꾸미기 7종 세트",
+      "short": "다꾸 세트 7종",
+      "cat": "문구",
+      "emoji": "📔",
+      "price": 25600,
+      "pack": 1,
+      "unitName": "세트",
+      "reviews": 1156,
+      "ages": ["5-7", "초등"],
+      "sit": ["크리스마스", "조카"],
+      "why": "리뷰 1,156개. 다이어리 꾸미기 7종 세트로 7~11세 여아 선물 문의가 많은 구성이에요.",
+      "caution": "작은 부품이 있어 5세 미만은 주의하세요."
+    },
+    {
+      "id": "9668462769",
+      "name": "간큐브 GAN 356M 라이트 큐브",
+      "short": "GAN 356M 큐브",
+      "cat": "퍼즐",
+      "emoji": "🧩",
+      "price": 28900,
+      "pack": 1,
+      "unitName": "개",
+      "reviews": 1198,
+      "ages": ["초등"],
+      "sit": ["크리스마스", "조카"],
+      "why": "리뷰 1,198개. 속도큐브 입문용으로 초등 고학년에게 잘 맞아요.",
+      "caution": "표기 최소연령 6세. 처음엔 조각이 잘 돌지 않을 수 있어요."
+    },
+    {
+      "id": "6439875832",
+      "name": "코리아보드게임즈 달무티 보드게임",
+      "short": "달무티 보드게임",
+      "cat": "보드게임",
+      "emoji": "🃏",
+      "price": 10500,
+      "pack": 1,
+      "unitName": "개",
+      "reviews": 5719,
+      "ages": ["초등"],
+      "sit": ["크리스마스", "조카"],
+      "why": "리뷰 5,719개. 온 가족이 15분씩 하기 좋아 집들이 선물로도 자주 나가요.",
+      "caution": "표기 최소연령 8세, 3~8인용이에요."
+    },
+    {
+      "id": "159274336",
+      "name": "해피프렌즈 공룡화석 발굴 체험키트 6종 x 2p 세트",
+      "short": "공룡화석 발굴 키트",
+      "cat": "체험",
+      "emoji": "🦴",
+      "price": 15860,
+      "pack": 1,
+      "unitName": "세트",
+      "reviews": 504,
+      "ages": ["초등"],
+      "sit": ["크리스마스", "조카"],
+      "why": "리뷰 504개. 화석 6종을 직접 파내는 체험키트라 초등 방학 선물로 좋아요.",
+      "caution": "표기 최소연령 8세예요. 5~7세에게는 이르다고 표시돼 있고, 먼지가 많이 나요."
+    }
+  ]
+}
+</script>
+
+<script>
+(function () {
+  'use strict';
+
+  var RAW = JSON.parse(document.getElementById('gf-data').textContent);
+  var PRODUCTS = RAW.products;
+  var VERIFIED = RAW.verified;
+
+  var SITS = [
+    { key: '답례품', label: '어린이집 생일 답례품', emoji: '🎂', desc: '반 친구들에게 1인당 2~5천원' },
+    { key: '크리스마스', label: '크리스마스 선물', emoji: '🎄', desc: '우리 아이에게 1~3만원' },
+    { key: '조카', label: '조카·친구 아이 선물', emoji: '🧸', desc: '생일·집들이에 들고 갈 선물' }
+  ];
+  var AGES = [
+    { key: '0-2', label: '0~2세', emoji: '👶' },
+    { key: '3-4', label: '3~4세', emoji: '🧒' },
+    { key: '5-7', label: '5~7세', emoji: '🧑' },
+    { key: '초등', label: '초등', emoji: '🎒' }
+  ];
+  var BANDS = [
+    { key: 'under3', label: '3천원 이하', desc: '가볍게 돌리기', emoji: '🪙' },
+    { key: 'fiveK', label: '5천원 안팎', desc: '3~7천원', emoji: '💵' },
+    { key: 'tenK', label: '1~3만원', desc: '제대로 주는 선물', emoji: '🎁' }
+  ];
+  var BAND_ORDER = ['under3', 'fiveK', 'tenK'];
+
+  var state = { sit: null, age: null, band: null, n: 20, extra: 2, offset: 0 };
+
+  function won(n) { return Number(n).toLocaleString('ko-KR') + '원'; }
+  function bandByKey(k) {
+    for (var i = 0; i < BANDS.length; i++) { if (BANDS[i].key === k) return BANDS[i]; }
+    return BANDS[0];
+  }
+  function sitByKey(k) { for (var i = 0; i < SITS.length; i++) { if (SITS[i].key === k) return SITS[i]; } return null; }
+  function ageByKey(k) { for (var i = 0; i < AGES.length; i++) { if (AGES[i].key === k) return AGES[i]; } return null; }
+
+  /* 답례품은 '1개당' 가격, 선물은 '세트 가격'으로 비교한다. */
+  function unitOf(p, sit) {
+    return sit === '답례품' ? Math.round(p.price / p.pack) : p.price;
+  }
+  function bandOf(unit) {
+    if (unit <= 3000) return 'under3';
+    if (unit <= 7000) return 'fiveK';
+    return 'tenK';
+  }
+  function bandDistance(a, b) {
+    return Math.abs(BAND_ORDER.indexOf(a) - BAND_ORDER.indexOf(b));
+  }
+  var BAND_TARGET = { under3: 3000, fiveK: 5000, tenK: 20000 };
+
+  /* 예산 안 후보 점수: 리뷰 신뢰도 + 예산 일치 */
+  function scoreOf(p, sit, band) {
+    var s = Math.min(20, Math.log10(p.reviews + 1) * 8);
+    s += bandOf(unitOf(p, sit)) === band ? 40 : 0;
+    if (p.addon) s -= 8; // 포장·부가 상품은 단독 추천에서 살짝 뒤로
+    return s;
+  }
+  /* 예산 밖 후보 점수: 가격이 가까울수록 앞으로 */
+  function nearScore(p, sit, band) {
+    var unit = unitOf(p, sit);
+    var d = bandDistance(bandOf(unit), band);
+    var gap = Math.min(30, Math.abs(unit - BAND_TARGET[band]) / 500);
+    return -(d * 12) - gap - (p.addon ? 8 : 0);
+  }
+  function byScoreDesc(sit, band) {
+    return function (a, b) {
+      var d = scoreOf(b, sit, band) - scoreOf(a, sit, band);
+      if (d !== 0) return d;
+      return b.reviews - a.reviews;
+    };
+  }
+  function nearCompare(sit, band) {
+    return function (a, b) {
+      var da = bandDistance(bandOf(unitOf(a, sit)), band);
+      var db = bandDistance(bandOf(unitOf(b, sit)), band);
+      if (da !== db) return da - db;
+      var pa = Math.abs(unitOf(a, sit) - BAND_TARGET[band]);
+      var pb = Math.abs(unitOf(b, sit) - BAND_TARGET[band]);
+      if (pa !== pb) return pa - pb;
+      return b.reviews - a.reviews;
+    };
+  }
+  function rotate(list, offset) {
+    if (!list.length) return list.slice();
+    var k = ((offset % list.length) + list.length) % list.length;
+    return list.slice(k).concat(list.slice(0, k));
+  }
+
+  /* 같은 카테고리가 몰리지 않게 고르되, 후보가 적으면 중복을 허용한다.
+     offset 은 '다른 후보 보기'로 넘길 때 다음 후보 창을 시작하는 위치다. */
+  function pickTop(ordered, st, max, offset) {
+    var pool = rotate(ordered, offset || 0).slice(0, Math.max(max * 3, max)),
+      out = [], catCount = {}, i, p, s, bestIndex, bestScore, chosen;
+    while (out.length < max && pool.length) {
+      bestIndex = 0; bestScore = -Infinity;
+      for (i = 0; i < pool.length; i++) {
+        p = pool[i];
+        s = bandOf(unitOf(p, st.sit)) === st.band
+          ? scoreOf(p, st.sit, st.band)
+          : nearScore(p, st.sit, st.band);
+        s -= 12 * (catCount[p.cat] || 0);
+        if (s > bestScore + 1e-9) { bestScore = s; bestIndex = i; }
+      }
+      chosen = pool.splice(bestIndex, 1)[0];
+      out.push(chosen);
+      catCount[chosen.cat] = (catCount[chosen.cat] || 0) + 1;
+    }
+    return out;
+  }
+
+  function recommend(st) {
+    var pool = PRODUCTS.filter(function (p) {
+      return p.sit.indexOf(st.sit) !== -1 && p.ages.indexOf(st.age) !== -1;
+    });
+    var exact = pool.filter(function (p) { return bandOf(unitOf(p, st.sit)) === st.band; });
+    var near = pool.filter(function (p) { return bandOf(unitOf(p, st.sit)) !== st.band; });
+    exact.sort(byScoreDesc(st.sit, st.band));
+    near.sort(nearCompare(st.sit, st.band));
+
+    var ordered = exact.concat(near);
+    var items = pickTop(ordered, st, 3, st.offset);
+    var exactCount = 0;
+    for (var i = 0; i < items.length; i++) {
+      if (bandOf(unitOf(items[i], st.sit)) === st.band) exactCount++;
+    }
+    return { items: items, exactCount: exactCount, poolSize: pool.length, exactPool: exact.length };
+  }
+
+  function planFor(p, sit, n, extra) {
+    if (sit === '답례품') {
+      var need = n + extra;
+      var sets = Math.max(1, Math.ceil(need / p.pack));
+      return {
+        need: need,
+        sets: sets,
+        pieces: sets * p.pack,
+        total: sets * p.price,
+        each: Math.round(p.price / p.pack)
+      };
+    }
+    return { need: n, sets: n, pieces: n, total: n * p.price, each: p.price };
+  }
+
+  /* ---------- 렌더링 ---------- */
+  var $ = function (id) { return document.getElementById(id); };
+  var stepSit = $('step-sit'), stepAge = $('step-age'), stepBudget = $('step-budget'), stepResult = $('step-result');
+
+  function optButton(o, pressed, onClick) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'opt';
+    b.setAttribute('aria-pressed', pressed ? 'true' : 'false');
+    b.innerHTML = (o.emoji ? '<span class="emoji">' + o.emoji + '</span>' : '') +
+      '<span class="label">' + o.label + '</span>' +
+      (o.desc ? '<span class="desc">' + o.desc + '</span>' : '');
+    b.addEventListener('click', onClick);
+    return b;
+  }
+
+  function renderSits() {
+    var box = $('sits');
+    box.innerHTML = '';
+    SITS.forEach(function (s) {
+      box.appendChild(optButton(s, state.sit === s.key, function () {
+        state.sit = s.key; state.offset = 0;
+        state.n = s.key === '답례품' ? 20 : 1;
+        state.extra = s.key === '답례품' ? 2 : 0;
+        renderSits(); renderBands(); renderPeople();
+        stepAge.hidden = false;
+        stepBudget.hidden = !state.age;
+        if (state.age && state.band) {
+          renderResult();
+        } else {
+          stepResult.hidden = true;
+          stepAge.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }));
+    });
+  }
+
+  function renderAges() {
+    var box = $('ages');
+    box.innerHTML = '';
+    AGES.forEach(function (a) {
+      box.appendChild(optButton(a, state.age === a.key, function () {
+        state.age = a.key; state.offset = 0;
+        renderAges();
+        stepBudget.hidden = false;
+        if (state.band) {
+          renderResult();
+        } else {
+          stepResult.hidden = true;
+        }
+        stepBudget.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }));
+    });
+  }
+
+  function renderBands() {
+    var box = $('bands');
+    box.innerHTML = '';
+    BANDS.forEach(function (b) {
+      var pressed = state.band === b.key;
+      var btn = optButton(b, pressed, function () {
+        state.band = b.key; state.offset = 0;
+        renderBands();
+        if (state.sit && state.age) {
+          renderResult();
+          var top = stepResult.getBoundingClientRect().top;
+          if (top > window.innerHeight * 0.55) {
+            stepResult.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        }
+      });
+      box.appendChild(btn);
+    });
+    $('peopleLabel').textContent = state.sit === '답례품' ? '몇 명에게 주나요?' : '몇 명에게 줄까요?';
+    $('peopleHint').textContent = state.sit === '답례품'
+      ? '반 인원을 넣으면 세트 수와 총액을 계산해 드려요. 여유분은 보통 10% 정도 챙겨요.'
+      : '같은 선물을 여러 아이에게 줄 때만 숫자를 올려 주세요.';
+    $('extraWrap').style.display = state.sit === '답례품' ? '' : 'none';
+  }
+
+  function renderPeople() {
+    $('people').value = String(state.n);
+    $('extra').checked = state.extra > 0;
+    var presets = $('presets');
+    presets.innerHTML = '';
+    var list = state.sit === '답례품' ? [10, 15, 20, 25, 30] : [1, 2, 3];
+    list.forEach(function (v) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'chip'; b.textContent = v + '명';
+      b.addEventListener('click', function () {
+        state.n = v; $('people').value = String(v);
+        if (state.band) renderResult();
+      });
+      presets.appendChild(b);
+    });
+  }
+
+  function fitChip(p, st) {
+    var b = bandOf(unitOf(p, st.sit));
+    if (b === st.band) return '<span class="fit ok">예산 안</span>';
+    return '<span class="fit over">예산 ' + (b === 'tenK' ? '위' : '아래') + '</span>';
+  }
+
+  function cardHtml(p, i, st) {
+    var unit = unitOf(p, st.sit);
+    var plan = planFor(p, st.sit, st.n, st.extra);
+    var priceLine = st.sit === '답례품'
+      ? '<b>1' + p.unitName + '당 ' + won(unit) + '</b><span>' + p.pack + p.unitName + ' ' + won(p.price) + '</span>'
+      : '<b>' + won(p.price) + '</b><span>' + p.pack + p.unitName + (p.pack > 1 ? ' 세트' : '') + '</span>';
+
+    var calc;
+    if (st.sit === '답례품') {
+      var unitNameForSet = p.pack + p.unitName;
+      calc = '' +
+        '<div class="calc-row"><span>필요 수량 (인원 ' + st.n + (st.extra ? ' + 여유 ' + st.extra : '') + ')</span><b>' + plan.need + p.unitName + '</b></div>' +
+        '<div class="calc-row"><span>주문 단위</span><b>' + unitNameForSet + ' × ' + plan.sets + '세트</b></div>' +
+        (plan.pieces > plan.need ? '<div class="calc-row"><span>남는 수량</span><b>' + (plan.pieces - plan.need) + p.unitName + '</b></div>' : '') +
+        '<div class="calc-row total"><span>예상 결제</span><b>' + won(plan.total) + '</b></div>';
+    } else {
+      calc = '' +
+        '<div class="calc-row"><span>수량</span><b>' + st.n + '개</b></div>' +
+        '<div class="calc-row total"><span>예상 결제</span><b>' + won(plan.total) + '</b></div>';
+    }
+
+    var detailUrl = 'https://www.coupang.com/vp/products/' + p.id;
+    var affUrl = p.aff || detailUrl;
+    var searchUrl = 'https://www.coupang.com/np/search?q=' + encodeURIComponent(p.short);
+
+    return '' +
+      '<article class="card">' +
+        '<div class="card-top"><span class="rank">' + (i + 1) + '</span>' +
+          '<span class="cat">' + p.emoji + ' ' + p.cat + '</span>' + fitChip(p, st) + '</div>' +
+        '<h3>' + p.name + '</h3>' +
+        '<div class="price">' + priceLine + '</div>' +
+        '<p class="why">' + p.why + '</p>' +
+        '<p class="caution"><b>확인</b> ' + p.caution + '</p>' +
+        '<div class="calc">' + calc + '</div>' +
+        '<div class="acts">' +
+          '<a class="btn primary" href="' + affUrl + '" target="_blank" rel="noopener sponsored">쿠팡에서 보기</a>' +
+          '<a class="btn" href="' + searchUrl + '" target="_blank" rel="noopener sponsored">비슷한 상품 검색</a>' +
+        '</div>' +
+        '<div class="meta">리뷰 ' + p.reviews.toLocaleString('ko-KR') + '개 · 가격 확인 ' + VERIFIED + '</div>' +
+      '</article>';
+  }
+
+  function renderResult() {
+    if (!state.sit || !state.age || !state.band) return;
+    var res = recommend(state);
+    var st = state;
+
+    var sit = sitByKey(st.sit), age = ageByKey(st.age), band = bandByKey(st.band);
+    $('chips').innerHTML =
+      '<button type="button" data-goto="sit">' + sit.emoji + ' ' + sit.label + ' ✎</button>' +
+      '<button type="button" data-goto="age">' + age.emoji + ' ' + age.label + ' ✎</button>' +
+      '<button type="button" data-goto="band">💰 ' + band.label + ' ✎</button>' +
+      '<button type="button" data-goto="people">👥 ' + st.n + '명' + (st.sit === '답례품' && st.extra ? ' +' + st.extra : '') + ' ✎</button>';
+
+    var notes = [];
+    if (res.exactCount === 0) {
+      notes.push('<div class="notice warn">' + band.label + '에 딱 맞는 후보가 없어서, 가장 가까운 가격대를 골랐어요. 카드의 <b>1개당 가격</b>을 먼저 확인하세요.</div>');
+    } else if (res.exactCount < res.items.length) {
+      notes.push('<div class="notice warn">3개 중 ' + res.exactCount + '개만 예산 안이에요. 나머지는 조금 넘거나 아래 가격이라 결제 전에 확인하세요.</div>');
+    }
+    if (st.sit === '답례품' && st.band === 'tenK') {
+      notes.push('<div class="notice info">어린이집 답례품은 보통 1인당 5천원 이하로 준비해요. 1~3만원은 <b>선생님 선물·졸업 기념</b>에 가까운 예산이에요.</div>');
+    }
+    if (st.sit !== '답례품' && st.band === 'under3' && res.exactCount < 3) {
+      notes.push('<div class="notice info">3천원 이하 어린이 선물은 워크북·스티커북이 대표적이에요. 아래는 예산에 가까운 순서로 골랐어요.</div>');
+    }
+    if (st.sit !== '답례품' && st.n > 1) {
+      notes.push('<div class="notice info">같은 선물을 ' + st.n + '명에게 주는 기준으로 계산했어요.</div>');
+    }
+    $('notices').innerHTML = notes.join('');
+
+    $('needSummary').textContent = st.sit === '답례품'
+      ? st.n + '명' + (st.extra ? ' + 여유 ' + st.extra + '개' : '') + ' = ' + (st.n + st.extra) + '명분이에요. 카드마다 주문 세트 수와 예상 결제 금액을 계산했어요.'
+      : st.n + '명에게 주는 기준으로 계산했어요.';
+
+    var html = '';
+    res.items.forEach(function (p, i) { html += cardHtml(p, i, st); });
+    $('cards').innerHTML = html;
+
+    $('moreBtn').hidden = res.poolSize <= 3;
+    stepResult.hidden = false;
+  }
+
+  function syncUrl() {
+    var q = [];
+    if (state.sit) q.push('sit=' + encodeURIComponent(state.sit));
+    if (state.age) q.push('age=' + encodeURIComponent(state.age));
+    if (state.band) q.push('band=' + encodeURIComponent(state.band));
+    q.push('n=' + state.n, 'x=' + state.extra);
+    var query = q.join('&');
+    try {
+      if (location.protocol === 'file:') throw new Error('local');
+      history.replaceState(null, '', location.pathname + '?' + query);
+    } catch (e) {
+      // 파일로 바로 열었을 때는 주소 뒤에 #으로 상태를 붙인다.
+      if (location.hash !== '#' + query) location.hash = query;
+    }
+  }
+
+  /* ---------- 이벤트 ---------- */
+  $('minus').addEventListener('click', function () {
+    state.n = Math.max(1, state.n - 1);
+    $('people').value = String(state.n);
+    if (state.band) renderResult();
+  });
+  $('plus').addEventListener('click', function () {
+    state.n = Math.min(99, state.n + 1);
+    $('people').value = String(state.n);
+    if (state.band) renderResult();
+  });
+  $('people').addEventListener('input', function (e) {
+    var v = parseInt(e.target.value, 10);
+    if (!isNaN(v) && v >= 1 && v <= 99) {
+      state.n = v;
+      if (state.band) renderResult();
+    }
+  });
+  $('extra').addEventListener('change', function (e) {
+    state.extra = e.target.checked ? 2 : 0;
+    if (state.band) renderResult();
+  });
+
+  $('chips').addEventListener('click', function (e) {
+    var btn = e.target.closest('button[data-goto]');
+    if (!btn) return;
+    var goto = btn.getAttribute('data-goto');
+    if (goto === 'sit') { stepSit.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    if (goto === 'age') { stepAge.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    if (goto === 'band') { stepBudget.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    if (goto === 'people') { $('people').focus(); }
+  });
+
+  $('moreBtn').addEventListener('click', function () {
+    state.offset += 3;
+    renderResult();
+    $('cards').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  $('againBtn').addEventListener('click', function () {
+    state = { sit: null, age: null, band: null, n: 20, extra: 2, offset: 0 };
+    renderSits(); renderAges(); renderBands(); renderPeople();
+    stepAge.hidden = true; stepBudget.hidden = true; stepResult.hidden = true;
+    syncUrl();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  $('shareBtn').addEventListener('click', function () {
+    syncUrl();
+    var url = location.href;
+    var done = function () {
+      $('shareBtn').textContent = '링크 복사됨 ✓';
+      setTimeout(function () { $('shareBtn').textContent = '이 결과 링크 복사'; }, 1800);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(done, function () { window.prompt('아래 링크를 복사하세요', url); });
+    } else {
+      window.prompt('아래 링크를 복사하세요', url);
+    }
+  });
+
+  /* ---------- 시작 ---------- */
+  renderSits(); renderAges(); renderBands(); renderPeople();
+
+  var params = new URLSearchParams(
+    location.search ? location.search.slice(1) : (location.hash ? location.hash.slice(1) : '')
+  );
+  var ps = params.get('sit'), pa = params.get('age'), pb = params.get('band');
+  if (ps && sitByKey(ps) && pa && ageByKey(pa) && pb && bandByKey(pb)) {
+    state.sit = ps; state.age = pa; state.band = pb;
+    var pn = parseInt(params.get('n'), 10);
+    var px = parseInt(params.get('x'), 10);
+    if (!isNaN(pn) && pn >= 1 && pn <= 99) state.n = pn;
+    if (!isNaN(px) && px >= 0) state.extra = px;
+    renderSits(); renderAges(); renderBands(); renderPeople();
+    stepAge.hidden = false; stepBudget.hidden = false;
+    renderResult();
+    stepResult.scrollIntoView({ block: 'start' });
+  }
+})();
+</script>
+</body>
+</html>
